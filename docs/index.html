@@ -40,7 +40,7 @@
 <h1 id="title">Software<span>Gym</span></h1>
 <p data-zh="用多样化的合成软件环境，规模化训练计算机操作智能体">Scaling Computer-Use Agent Training with<br> Diverse Synthesized Software Environments</p>
 <div class="authors" aria-label="Authors">
-<span>Tian Jin<sup>1</sup></span><span>Jing Kang<sup>1</sup></span><span>Haoting Shi<sup>1</sup></span><span>Rui Ye<sup>1</sup></span><span>Yijun Lu<sup>1</sup></span><span>Wenhao Wang<sup>2,†</sup></span><span>Siheng Chen<sup>1,†</sup></span>
+<span>Tian Jin<sup>1</sup></span><span>Wenhao Wang<sup>2,†</sup></span><span>Jing Kang<sup>1</sup></span><span>Haoting Shi<sup>1</sup></span><span>Rui Ye<sup>1</sup></span><span>Yijun Lu<sup>1</sup></span><span>Siheng Chen<sup>1,†</sup></span>
 </div>
 <div class="universities">
 <a class="university" href="https://www.sjtu.edu.cn/" target="_blank" rel="noopener"><span class="seal"><img alt="" src="assets/sjtu.png"></span><span data-zh="<sup>1</sup> 上海交通大学"><sup>1</sup> Shanghai Jiao Tong University</span></a>
@@ -62,7 +62,7 @@
 <div class="stats">
 <div><strong>182</strong><span data-zh="合成桌面应用">Synthesized Apps</span></div>
 <div><strong>12</strong><span data-zh="软件类别">Software Categories</span></div>
-<div><strong>91.5%</strong><span data-zh="GUI 任务通过率">GUI Task Pass Rate</span></div>
+<div><strong>+14.9<small data-zh=" 个百分点"> pp</small></strong><span data-zh="Pass@3 平均提升">Avg. Pass@3 Gain</span></div>
 <div><strong>120</strong><span data-zh="基准测试任务">Benchmark Tasks</span></div>
 </div>
 </section>
@@ -70,7 +70,7 @@
 <h2 id="abstract-title" data-zh="摘要">Abstract</h2>
 <div class="prose"><p data-zh="计算机操作智能体（CUA）的能力正在迅速提升，但如何大规模合成多样且可靠的软件环境仍是一项挑战。搭建和集成原生应用环境需要投入大量工作，这限制了应用的覆盖范围，也增加了模型对特定应用过拟合的风险。浏览器托管环境能够支持的交互深度和工作流复杂度也较为有限。">Computer-use agents (CUAs) are rapidly improving, yet synthesizing diverse and reliable software environments at scale remains challenging. Native application environments require substantial construction and integration effort, which limits application coverage and increases the risk of application-specific overfitting. Browser-hosted environments provide limited interaction depth and workflow complexity.</p>
 <p data-zh="为此，我们提出 SoftwareGym，一套自动合成图形用户界面（GUI）软件环境的流程。它生成结构各异的界面设计，将其实现为可运行的应用，并通过运行时 GUI 评测和迭代修复来确保功能可靠。">These limitations motivate SoftwareGym, an automated pipeline for synthesizing GUI software environments with diverse interfaces, executable functionality, and runtime-verified behavior. It generates structurally diverse designs, realizes them as runnable applications, and uses GUI evaluation with iterative repair to ensure functional reliability.</p>
-<p data-zh="利用 SoftwareGym，我们合成了涵盖十二个类别的 182 款应用，平均 GUI 任务通过率达到 91.5%。我们构建了覆盖这十二个类别、包含 120 项任务的评测集 SoftwareGym-Bench，并使用从这些环境中采集的操作轨迹训练计算机操作智能体。训练后，模型在严格域外评测基准 OSWorld 上的 Pass@3 从 41.39% 提升至 56.97%，在 SoftwareGym-Bench 上达到 40.0%。这些结果表明，合成软件环境有潜力为计算机操作智能体训练提供可规模化、可迁移的监督信号。">Using SoftwareGym, we synthesize 182 applications across twelve categories and achieve a mean GUI task pass rate of 91.5%. We construct SoftwareGym-Bench, a 120-task evaluation suite spanning the same twelve categories, and use trajectories collected from these environments for CUA training. The resulting model improves Pass@3 from 41.39% to 56.97% on the strictly out-of-domain OSWorld benchmark and achieves 40.0% on SoftwareGym-Bench. These results demonstrate the potential of synthesized software environments as scalable and transferable supervision for CUA training.</p></div>
+<p data-zh="利用 SoftwareGym，我们合成了涵盖十二个类别的 182 款应用。我们构建了覆盖这十二个类别、包含 120 项任务的评测集 SoftwareGym-Bench，并使用从这些环境中采集的操作轨迹训练计算机操作智能体。训练后，模型在严格域外评测基准 OSWorld 上的 Pass@3 从 41.39% 提升至 56.97%，在 SoftwareGym-Bench 上达到 40.0%。这些结果表明，合成软件环境有潜力为计算机操作智能体训练提供可规模化、可迁移的监督信号。">Using SoftwareGym, we synthesize 182 applications across twelve categories. We construct SoftwareGym-Bench, a 120-task evaluation suite spanning the same twelve categories, and use trajectories collected from these environments for CUA training. The resulting model improves Pass@3 from 41.39% to 56.97% on the strictly out-of-domain OSWorld benchmark and achieves 40.0% on SoftwareGym-Bench. These results demonstrate the potential of synthesized software environments as scalable and transferable supervision for CUA training.</p></div>
 </section>
 <section class="section" id="apps">
 <h2 data-zh="应用操作演示">SoftwareGym in Action</h2>
@@ -120,7 +120,6 @@
 <div><h3 data-zh="实现">Implementation</h3><p data-zh="编码智能体将蓝图和图标实现为独立运行的 Avalonia 应用，在功能手册中记录每项操作及其验收条件。另一个智能体对照手册审查代码，检查控件能否触发相应命令、更新状态并保存结果。">A coding agent builds a standalone Avalonia application and documents each operation and its acceptance criteria. A second agent audits the code against this manual, checking that controls trigger the intended commands, update state, and persist the results.</p></div>
 <div><h3 data-zh="评测与修复">Evaluation &amp; repair</h3><p data-zh="GUI 智能体从指定的初始状态出发，执行完整工作流并核对可见结果。失败轨迹指引局部修复。每轮修复后，系统重跑同一组测试，并检查应用是否仍符合原来的界面设计。">A GUI agent starts from a specified state, executes complete workflows, and checks visible outcomes. Failed traces guide targeted repairs. After each round, we rerun the same cases and check that the interface still matches its blueprint.</p></div>
 </div>
-<p class="repair-outcome" data-zh="在同一组 GUI 测试中，平均任务通过率从初版的 <strong>54.9%</strong> 提升至第一轮修复后的 <strong>81.1%</strong>，第二轮修复后达到 <strong>91.5%</strong>。">On the same GUI test cases, the mean pass rate rose from <strong>54.9%</strong> in the initial implementation to <strong>81.1%</strong> after one repair round and <strong>91.5%</strong> after two.</p>
 <div class="prose follow">
 <h3 data-zh="从已验证的功能生成任务">From Verified Functions to Tasks</h3>
 <p data-zh="只有通过源码检查和 GUI 验证的应用才能进入软件库。生成任务时，每项能力还必须有成功的测试用例、检查点或交互步骤作为依据。举例来说，在图 3 的文本编辑器中，简单任务只需修改标题样式。困难任务则要求先调整章节顺序，再统一标题格式、添加链接，最后将修改后的文档导出为 PDF。">An application enters the library only after both source and GUI verification. To use a particular function in a task, we also require evidence from a passed case, checkpoint, or interaction step. In the text editor in Figure 3, an easy task asks the agent to style a title. A hard task asks it to reorder sections, standardize headings, add links, and export the revised document as a PDF.</p>
@@ -135,7 +134,7 @@
 <dialog id="diagram" aria-labelledby="fig-name"><div><span id="fig-name"></span><button id="close-figure" data-icon="close" aria-label="Close figure"></button></div><div class="scroll-figure" tabindex="0"><img alt=""></div></dialog>
 <section class="section" id="benchmarks">
 <h2 data-zh="跨应用迁移表现">Transfer to Desktop Tasks</h2>
-<p class="intro" data-zh="比较 Qwen3.5-9B 基座模型与仅使用 SoftwareGym 轨迹微调的模型。Pass@3 表示三次尝试中至少成功一次的任务比例。">Compare Qwen3.5-9B before and after fine-tuning on SoftwareGym trajectories alone. Pass@3 measures the share of tasks solved in at least one of three attempts.</p>
+<p class="intro" data-zh="比较 Qwen3.5-9B 基座模型与仅使用 SoftwareGym 轨迹微调的模型。Pass@3 表示三次尝试中至少成功一次的任务比例。两个基准等权计算，微调后 Pass@3 平均提升了 14.9 个百分点。">Compare Qwen3.5-9B before and after fine-tuning on SoftwareGym trajectories alone. Pass@3 measures the share of tasks solved in at least one of three attempts. Giving each benchmark equal weight, we find that fine-tuning improves Pass@3 by 14.9 percentage points on average.</p>
 <div class="tabs" id="bench-tabs"><button>OSWorld</button><button>SoftwareGym-Bench</button></div>
 <div class="results">
 <div class="summary"><div><h3 id="bench-name"></h3><p id="sample"></p></div><strong id="gain"></strong></div>
@@ -157,6 +156,6 @@
 }</code></pre>
 </section>
 </main>
-<footer><a href="#top">SoftwareGym</a><span>Adapted from <a href="https://github.com/wwh0411/CUA-Universe/tree/main/docs" target="_blank" rel="noopener">CUA-Universe</a></span></footer>
+<footer><a href="#top">SoftwareGym</a></footer>
 <dialog id="lightbox" aria-labelledby="current-action"></dialog>
 </body></html>

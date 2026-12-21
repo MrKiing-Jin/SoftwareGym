@@ -48,6 +48,8 @@ h1 span{background:linear-gradient(110deg,#63ceff 4%,#668cff 52%,#b18aff 98%);co
 .stats div{display:grid;gap:5px;position:relative}
 .stats div+div:before{content:"";height:64%;position:absolute;top:20%;width:1px;background:linear-gradient(transparent,#6e84bc88,transparent)}
 .stats strong{font-size:clamp(2.1rem,3.3vw,3.5rem);letter-spacing:-.045em;line-height:1.24;font-weight:690;color:#86caff}
+.stats strong small{font-size:.53em;letter-spacing:0;font-weight:625}
+@media(max-width:360px){.stats strong small:lang(zh){font-size:.41em}}
 .stats div:nth-child(2) strong{color:#ac9aff}
 .stats div:nth-child(3) strong{color:#62e1d5}
 .stats div:nth-child(4) strong{color:#f6be84}
@@ -220,8 +222,6 @@ footer{font-size:.78rem}
 #pipeline figcaption{text-align:left;font-size:.86rem}
 }
 
-.repair-outcome{margin-top:24px;background:#101a32;color:#cbd8f2;padding:18px 24px;line-height:1.7;border-radius:12px}
-.repair-outcome strong{color:#8acbff}
 
 .hero-cta-group{gap:12px}
 .hero-cta-group .btn{padding:0 19px}
@@ -306,7 +306,7 @@ h1 span{background:linear-gradient(110deg,#1588db,#3258ce);background-clip:text;
 #desktop-film{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
 .stats{margin-top:12px}
 .stats div+div:before{background:#dae5ef}
-.stats div strong,.prose strong,.repair-outcome strong,.summary strong,.row span strong{color:#1268b4}
+.stats div strong,.prose strong,.summary strong,.row span strong{color:#1268b4}
 .stats div:nth-child(2) strong{color:#564dc7}
 .stats div:nth-child(3) strong{color:#018475}
 .stats div:nth-child(4) strong{color:#a6501b}
@@ -328,7 +328,6 @@ button[aria-pressed=true],li button[aria-current=true]{background:#eaf4ff;color:
 #lightbox .controls button:hover{background:#22496b}
 .row i,.legend span:before{background:#a2b2c1}
 .row i+i,.legend span+span:before{background:linear-gradient(95deg,#1562be,#228fdc)}
-.repair-outcome{color:#273e5c;background:#ecf5ff}
 #diagram{color:white}
 #challenges p:first-of-type{font-weight:515;color:#293747}
 @keyframes settle{from{opacity:0;transform:translateY(17px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
