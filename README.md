@@ -1,8 +1,12 @@
 # SoftwareGym
-## News
-<img width="2416" height="1001" alt="img_v3_0217o_6c2bf3d3-be76-4dc5-b3ec-5cd1cb9a45dg" src="https://github.com/user-attachments/assets/60550214-7064-4c4d-812f-91c70b0dd98e" />
-📢 Our paper was voted #1 on Hugging Face Daily Papers!
 
+## News
+
+- 🎉 Our [paper](https://arxiv.org/abs/2610.12611) has been accepted at **ICLR 2027**!
+- 🌐 The [SoftwareGym project website](https://mrkiing-jin.github.io/SoftwareGym/) is now live! Explore interactive demos of our synthesized desktop applications.
+- 📢 Our paper was voted #1 on Hugging Face Daily Papers!
+
+<img width="2416" height="1001" alt="img_v3_0217o_6c2bf3d3-be76-4dc5-b3ec-5cd1cb9a45dg" src="https://github.com/user-attachments/assets/60550214-7064-4c4d-812f-91c70b0dd98e" />
 
 ## Introduction
 
