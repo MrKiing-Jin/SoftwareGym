@@ -193,24 +193,36 @@ window.addEventListener('scroll',highlight,{passive:true})
 highlight()
 render()
 
-// A pair of flowing particle surfaces frame the title. No network or WebGL dependency.
+// Keep a single viewport-sized particle layer behind the entire page.
 function startMotion(){
   const sky=document.querySelector('.sky'),canvas=$('universeCanvas'),ctx=canvas.getContext('2d')
+  const header=document.querySelector('.site-header')
   const movie=$('desktop-film'),toggle=$('motion-switch'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
-  let frozen=reduce.matches,visible=true,inView=false,userPaused=false,internalPause=false
+  let frozen=reduce.matches,inView=false,userPaused=false,internalPause=false
+  let travel=Math.max(0,scrollY),heroHeight,headerHeight,gutter
   let w,h,dpr,t=0,prev=0,raf=0,mx=-500,my=-500,tx=-500,ty=-500
   const pi=Math.PI,sin=Math.sin,cos=Math.cos
   let seed=8045
   function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
-  const dust=Array.from({length:1650},()=>[rand(),rand(),rand(),rand()])
+  const dust=Array.from({length:920},()=>[rand(),rand(),rand(),rand()])
   function draw(){
     ctx.clearRect(0,0,w,h)
-    const small=w<760, breadth=small?w*.36:Math.min(590,w*.335)
+    // Pull the waves toward the margins as the title gives way to the text.
+    const small=w<=760, blend=Math.min(1,travel/Math.max(1,heroHeight*.8))
+    const wide=small?w*.36:Math.min(590,w*.335)
+    const edge=Math.min(wide,gutter+Math.min(125,Math.max(45,gutter)))
+    const breadth=wide+(edge-wide)*blend
+    const height=heroHeight+(h-headerHeight-heroHeight)*blend
+    // Fade at the actual content boundary, even when a pointer displaces particles.
+    const strength=1-blend*(small?.06:.12)
+    const ramp=Math.max(9,gutter*.52)
+    const opacity=x=>strength*(1-blend*.93*Math.min(1,Math.max(0,(Math.min(x,w-x)-gutter)/ramp+.8)))
     const birth=frozen?1:1-Math.pow(1-Math.min(1,t/1.55),4)
     const rows=small?25:52,cols=Math.ceil(breadth/(small?4:4.7))
     mx+=(tx-mx)*.135;my+=(ty-my)*.135
     for(let side=0;side<2;side++){
-      const dir=side?-1:1,origin=w*side,clock=t*.43+side*2.4
+      const dir=side?-1:1,origin=w*side,clock=t*.43+side*2.4+travel*.0015
+      const drift=blend*dir*h*.09*sin(travel*.002+t*.21)
       for(let row=0;row<rows;row++){
         const a=row/rows
         ctx.fillStyle=['#2d6df0','#039ecb','#6962e7','#4774f6'][Math.floor(a*4)]
@@ -220,44 +232,52 @@ function startMotion(){
           const envelope=.13+.87*Math.pow(1-u,1.32)
           const amp=(small?.46:1)*envelope
           let x=origin+dir*(u*breadth+amp*21*sin(phase+a*5))
-          let y=h*(.79-.38*(1-u)+amp*(.24*sin(phase+side*.8)+.135*cos(8*a+u*4-clock)+.19*(a-.5)))
+          let y=headerHeight+drift+height*(.79-.38*(1-u)+amp*(.24*sin(phase+side*.8)+.135*cos(8*a+u*4-clock)+.19*(a-.5)))
           const noise=sin(row*451+j*121.3)
           y+=noise*(2.5+6*a)+(1-birth)*175*noise
           x+=(1-birth)*cos(j*12+row)*143
           const dx=x-mx,dy=y-my,r=dx*dx+dy*dy
           if(r<23000){const force=.46*(1-r/23000)**2;x+=dx*force;y+=dy*force}
           const fade=(1-u)**1.34
-          ctx.globalAlpha=Math.min(.88,(.55+.3*sin(phase+clock))*fade)*(small?.56:1)
-          const size=(1.24+.79*(1+sin(clock+u*9+a*5)))*(.55+.53*fade)*(small?.78:1)
+          ctx.globalAlpha=Math.min(.88,(.55+.3*sin(phase+clock))*fade)*(small?.56:1)*opacity(x)
+          const size=(1.24+.79*(1+sin(clock+u*9+a*5)))*(.55+.53*fade)*(small?.78+.22*blend:1)
           ctx.fillRect(x,y,size,size)
         }
       }
       ctx.fillStyle=side?'#6454ef':'#147ef7'
-      for(const [u,v,z,b] of dust.slice(0,small?280:920)){
+      const count=Math.round((small?280:920)*breadth/wide)
+      for(let i=0;i<count;i++){
+        const [u,v,z,b]=dust[i]
         const x=origin+dir*(u*breadth+19*cos(clock+v*8)),y=h*v+25*sin(u*12+clock*b*2)
-        ctx.globalAlpha=(small?.32:.67)*(1-u)*(.65+.35*cos(clock*3+b*13))
+        ctx.globalAlpha=(small?.32:.67)*(1-u)*(.65+.35*cos(clock*3+b*13))*opacity(x)
         ctx.beginPath();ctx.arc(x,y,.35+z*z*1.26,0,pi*2);ctx.fill()
       }
     }
     ctx.globalAlpha=1
   }
   function resize(){
-    w=sky.clientWidth;h=sky.clientHeight;dpr=Math.min(2,devicePixelRatio)
+    w=canvas.clientWidth;h=canvas.clientHeight;dpr=Math.min(2,devicePixelRatio)
+    heroHeight=sky.clientHeight;headerHeight=header.offsetHeight
+    gutter=(w-$('overview').clientWidth)/2
     canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)
     draw()
   }
   function tick(ts){
-    if(!visible||frozen||document.hidden){raf=0;return}
-    if(ts-prev>=32){t+=Math.min(.058,(ts-prev)/1000);prev=ts;draw()}
+    if(frozen||document.hidden){raf=0;return}
+    if(ts-prev>=32){
+      t+=Math.min(.058,(ts-prev)/1000);prev=ts
+      travel+=(Math.max(0,scrollY)-travel)*.18
+      draw()
+    }
     raf=requestAnimationFrame(tick)
   }
   function run(){
-    if(!raf&&visible&&!frozen&&!document.hidden)raf=requestAnimationFrame(tick)
+    if(!raf&&!frozen&&!document.hidden)raf=requestAnimationFrame(tick)
   }
-  sky.onpointermove=e=>{let b=sky.getBoundingClientRect();tx=e.clientX-b.left;ty=e.clientY-b.top}
-  sky.onpointerleave=()=>{tx=ty=-500}
-  new ResizeObserver(resize).observe(sky)
-  new IntersectionObserver(([e])=>{visible=e.isIntersecting;run()}).observe(sky)
+  window.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'){tx=e.clientX;ty=e.clientY}},{passive:true})
+  document.documentElement.addEventListener('pointerleave',()=>{tx=ty=-500})
+  const bounds=new ResizeObserver(resize)
+  bounds.observe(canvas);bounds.observe(sky);bounds.observe(header)
   document.addEventListener('visibilitychange',run)
   function film(){
     if(inView&&!frozen&&!userPaused){movie.muted=true;movie.play().catch(()=>{})}
@@ -272,7 +292,7 @@ function startMotion(){
     toggle.innerHTML=icon(frozen?'play':'pause')
     toggle.title=tr(frozen?'Resume motion':'Pause motion',frozen?'恢复动画':'暂停动画')
     toggle.setAttribute('aria-label',toggle.title)
-    if(frozen)draw()
+    if(frozen){travel=heroHeight;draw()}
     film();run()
   }
   toggle.onclick=()=>{frozen=!frozen;apply()}
