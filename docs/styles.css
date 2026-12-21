@@ -387,3 +387,5 @@ h1{font-size:min(12.9vw,4.3rem)}
 .sky{padding:32px 0 31px}
 .hero-content p{margin-top:14px}
 @media(max-width:760px){.hero-content #title{font-size:min(11.2vw,4.3rem)}.sky{padding:24px 0}.hero-content p{margin-top:10px}}
+
+@media(max-width:760px){.hero-cta-group .model-link{grid-column:1/-1;grid-row:3}}

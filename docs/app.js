@@ -193,6 +193,45 @@ window.addEventListener('scroll',highlight,{passive:true})
 highlight()
 render()
 
+// Bake the category marks once. The image editors use their own project artwork.
+function libraryIcons(){
+  // Each design is drawn in a 32 x 32 box, at 3x for high density displays.
+  function tile(top,bottom,shape,detail,accent='#fff'){
+    const el=document.createElement('canvas')
+    el.width=el.height=96
+    const c=el.getContext('2d')
+    c.scale(3,3)
+    const grad=c.createLinearGradient(4,0,26,32)
+    grad.addColorStop(0,top);grad.addColorStop(1,bottom)
+    c.fillStyle=grad
+    c.beginPath();c.roundRect(0,0,32,32,8);c.fill()
+    c.fillStyle='white';c.fill(new Path2D(shape))
+    c.strokeStyle=accent;c.lineWidth=2;c.lineCap=c.lineJoin='round'
+    c.stroke(new Path2D(detail))
+    return el
+  }
+  return [
+    // Video, mail, code, spreadsheets, music and discussion forums
+    tile('#22c5ef','#5241e5','M11 8 Q10 7 10 10 V22 Q10 25 12 24 L24 17 Q26 16 24 15Z','M6 11V21','#aeefff'),
+    tile('#63cdff','#1663d8','M5 10H27V24H5Z','M5 11L16 18L27 11','#2c88df'),
+    tile('#3460b8','#182465','','M10 11L5 16L10 21 M22 11L27 16L22 21 M19 7L13 25','#affff6'),
+    tile('#36cd99','#088889','M6 7H26V11H6Z','M7 15H25V24H7Z M13 15V24 M7 19.5H25'),
+    tile('#ff807e','#d52691','M13 8L25 5V21A4 3.5 0 1 1 23 18V11L15 13V23A4 3.5 0 1 1 13 20Z',''),
+    tile('#9b8cff','#5943d5','M6 7H26V21H17L10 26V21H6Z','M11 12H21 M11 16H17','#8367ec'),
+    // Browser, slides, word processing, PDF reader and messaging
+    tile('#38dbdb','#1572dc','M23 9L18 18L9 23L14 14Z','M27 16A11 11 0 1 1 5 16A11 11 0 1 1 27 16'),
+    tile('#ffb03a','#f1663e','M15 22H17V25H21V27H11V25H15Z','M6 7H26V20H6Z M10 16L14 12L17 15L22 10'),
+    tile('#579bff','#3c48cb','M8 6H20L25 11V26H8Z','M12 12H17 M12 16H21 M12 20H19','#4871ea'),
+    tile('#ff8487','#da3055','','M7 24C12 25 22 4 16 5C11 6 20 24 26 20C27 14 7 18 7 24Z'),
+    tile('#55dcb0','#0ca395','M5 14A11 9 0 1 1 11 22L6 25L8 20Q5 18 5 14','M11 14H11.2 M16 14H16.2 M21 14H21.2','#08ad91'),
+    ...['LumaLayer','BatchBright','Pixora'].map(name=>{
+      const image=new Image()
+      image.src='assets/'+name+'.png'
+      return image
+    })
+  ]
+}
+
 // Keep a single viewport-sized particle layer behind the entire page.
 function startMotion(){
   const sky=document.querySelector('.sky'),canvas=$('universeCanvas'),ctx=canvas.getContext('2d')
@@ -205,6 +244,67 @@ function startMotion(){
   let seed=8045
   function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
   const dust=Array.from({length:920},()=>[rand(),rand(),rand(),rand()])
+  const marks=libraryIcons()
+  for(const mark of marks)if(mark instanceof Image)mark.onload=()=>{if(frozen)draw()}
+  // Stagger the two sides. Each position cycles through a separate part of the library.
+  const lanes=[
+    [[.10,.76,32,2],[.24,.24,41,11],[.40,.67,28,3],[.56,.34,36,4],[.73,.76,29,9],[.91,.24,38,1]],
+    [[.08,.31,29,5],[.20,.74,42,0],[.36,.29,32,7],[.51,.69,35,6],[.69,.22,39,10],[.86,.68,30,8]]
+  ]
+  let margins=[]
+  function measureMargins(){
+    const range=document.createRange()
+    margins=[]
+    for(const el of document.querySelectorAll('.news>*,#title,.hero-content p,.authors span,.university,.hero-cta-group a,.film-wrap')){
+      range.selectNodeContents(el)
+      const box=el.getBoundingClientRect()
+      const rects=el.matches('#title,.hero-content p') ? Array.from(range.getClientRects()) : [box]
+      const left=Math.min(...rects.map(r=>Math.min(r.left,w-r.right)))
+      margins.push([box.top+scrollY,box.bottom+scrollY,Math.max(0,left-4)])
+    }
+  }
+  function drawApps(side,birth){
+    const usable=h-headerHeight
+    const mobile=w<=760
+    // Stay outside the text even during a fast scroll or a jump to an anchor.
+    const top=Math.max(0,scrollY)
+    const spacing=Math.min(1,usable/720)
+    for(const [row,col,base,id] of lanes[side]){
+      const phase=id*2.4+t*.49+top*.0016
+      const y=headerHeight+row*usable+spacing*(12*sin(phase)+10*cos(id+top*.004))
+      const docY=y+top
+      let room=Math.min(w*.23,360,gutter+Math.max(0,heroHeight+headerHeight+45-docY))
+      for(const [start,end,margin] of margins){
+        const gap=Math.max(0,start-docY-28,docY-end-28)
+        room=Math.min(room,margin+gap*1.15)
+      }
+      const space=Math.min(room,mobile ? 52 : 360)
+      const size=Math.min(base*spacing,space*.67,mobile?23:44)
+      if(size<8 || (mobile && [3,9,7,10].includes(id)))continue
+      const sway=col+.10*sin(phase*1.24)+.06*cos(phase*.67)
+      const x0=size*.63+(space-size*1.26)*sway
+      const x=side?w-x0:x0
+      const time=t*.079+.13+(id%5)*.15,cycle=Math.floor(time)
+      const gleam=.5+.5*cos(phase*1.55)
+      const visibility=frozen ? 1 : Math.min(1,Math.min(time-cycle,cycle+1-time)*10)
+      const index=frozen?id:(id+cycle*5)%marks.length
+      const mark=marks[index]
+      if(!mark.width)continue
+      const distance=Math.hypot(mx-x,my-y)
+      const near=frozen ? 0 : Math.max(0,1-distance/118)
+      const scale=size*(.87+.13*birth+.055*gleam+.14*near)
+      ctx.save()
+      ctx.translate(x,y)
+      ctx.rotate(.17*sin(phase*.63+id))
+      ctx.globalAlpha=birth*visibility*Math.min(1,(size-8)/6)*(.50+.22*gleam+.22*near)
+      ctx.shadowColor='rgba(40,90,175,.24)'
+      ctx.shadowBlur=scale*.30*dpr
+      ctx.shadowOffsetY=scale*.11*dpr
+      if(mark instanceof Image)ctx.drawImage(mark,2,9,130,130,-scale/2,-scale/2,scale,scale)
+      else ctx.drawImage(mark,-scale/2,-scale/2,scale,scale)
+      ctx.restore()
+    }
+  }
   function draw(){
     ctx.clearRect(0,0,w,h)
     // Pull the waves toward the margins as the title gives way to the text.
@@ -252,6 +352,7 @@ function startMotion(){
         ctx.globalAlpha=(small?.32:.67)*(1-u)*(.65+.35*cos(clock*3+b*13))*opacity(x)
         ctx.beginPath();ctx.arc(x,y,.35+z*z*1.26,0,pi*2);ctx.fill()
       }
+      drawApps(side,birth)
     }
     ctx.globalAlpha=1
   }
@@ -259,6 +360,7 @@ function startMotion(){
     w=canvas.clientWidth;h=canvas.clientHeight;dpr=Math.min(2,devicePixelRatio)
     heroHeight=sky.clientHeight;headerHeight=header.offsetHeight
     gutter=(w-$('overview').clientWidth)/2
+    measureMargins()
     canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)
     draw()
   }
@@ -278,6 +380,8 @@ function startMotion(){
   document.documentElement.addEventListener('pointerleave',()=>{tx=ty=-500})
   const bounds=new ResizeObserver(resize)
   bounds.observe(canvas);bounds.observe(sky);bounds.observe(header)
+  document.fonts.ready.then(resize)
+  sky.addEventListener('animationend',measureMargins)
   document.addEventListener('visibilitychange',run)
   function film(){
     if(inView&&!frozen&&!userPaused){movie.muted=true;movie.play().catch(()=>{})}
@@ -296,7 +400,7 @@ function startMotion(){
     film();run()
   }
   toggle.onclick=()=>{frozen=!frozen;apply()}
-  $('lang').addEventListener('click',apply)
+  $('lang').addEventListener('click',()=>{resize();apply()})
   reduce.onchange=()=>{frozen=reduce.matches;apply()}
   resize();apply()
   const reveal=new IntersectionObserver(entries=>entries.forEach(e=>{
